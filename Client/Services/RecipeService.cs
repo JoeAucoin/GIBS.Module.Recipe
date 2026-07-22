@@ -270,5 +270,31 @@ namespace GIBS.Module.Recipe.Services
             await DeleteAsync(CreateAuthorizationPolicyUrl($"{Apiurl}/recipetag/{recipeTagId}", EntityNames.Module, moduleId));
         }
 
+        // IngredientGroup CRUD
+        public async Task<List<IngredientGroup>> GetIngredientGroupsAsync(int recipeId, int moduleId)
+        {
+            return await GetJsonAsync<List<IngredientGroup>>(CreateAuthorizationPolicyUrl($"{Apiurl}/ingredientgroup/getbyrecipe/{recipeId}", EntityNames.Module, moduleId));
+        }
+
+        public async Task<IngredientGroup> GetIngredientGroupAsync(int ingredientGroupId, int moduleId)
+        {
+            return await GetJsonAsync<IngredientGroup>(CreateAuthorizationPolicyUrl($"{Apiurl}/ingredientgroup/{ingredientGroupId}", EntityNames.Module, moduleId));
+        }
+
+        public async Task<IngredientGroup> AddIngredientGroupAsync(IngredientGroup ingredientGroup)
+        {
+            return await PostJsonAsync<IngredientGroup>(CreateAuthorizationPolicyUrl($"{Apiurl}/ingredientgroup", EntityNames.Module, ingredientGroup.ModuleId), ingredientGroup);
+        }
+
+        public async Task<IngredientGroup> UpdateIngredientGroupAsync(IngredientGroup ingredientGroup)
+        {
+            return await PutJsonAsync<IngredientGroup>(CreateAuthorizationPolicyUrl($"{Apiurl}/ingredientgroup/{ingredientGroup.IngredientGroupId}", EntityNames.Module, ingredientGroup.ModuleId), ingredientGroup);
+        }
+
+        public async Task DeleteIngredientGroupAsync(int ingredientGroupId, int moduleId)
+        {
+            await DeleteAsync(CreateAuthorizationPolicyUrl($"{Apiurl}/ingredientgroup/{ingredientGroupId}", EntityNames.Module, moduleId));
+        }
+
     }
 }

@@ -31,5 +31,7 @@ namespace GIBS.Module.Recipe.Models
         public virtual ICollection<Step> Steps { get; set; }
 
         public virtual ICollection<RecipeIngredient> RecipeIngredients { get; set; }
+
+        public virtual ICollection<IngredientGroup> IngredientGroups { get; set; }
     }
 }

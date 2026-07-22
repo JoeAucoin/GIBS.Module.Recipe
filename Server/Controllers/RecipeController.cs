@@ -677,5 +677,56 @@ namespace GIBS.Module.Recipe.Controllers
             await _recipeService.DeleteRecipeTagAsync(id, AuthEntityId(EntityNames.Module));
         }
 
+
+        // IngredientGroup CRUD Endpoints
+
+        // GET: api/<controller>/ingredientgroup/getbyrecipe/1
+        [HttpGet("ingredientgroup/getbyrecipe/{recipeId}")]
+        [Authorize(Policy = PolicyNames.ViewModule)]
+        public async Task<IEnumerable<IngredientGroup>> GetIngredientGroups(int recipeId)
+        {
+            return await _recipeService.GetIngredientGroupsAsync(recipeId, AuthEntityId(EntityNames.Module));
+        }
+
+        // GET: api/<controller>/ingredientgroup/1
+        [HttpGet("ingredientgroup/{id}")]
+        [Authorize(Policy = PolicyNames.ViewModule)]
+        public async Task<IngredientGroup> GetIngredientGroup(int id)
+        {
+            return await _recipeService.GetIngredientGroupAsync(id, AuthEntityId(EntityNames.Module));
+        }
+
+        // POST: api/<controller>/ingredientgroup
+        [HttpPost("ingredientgroup")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task<IngredientGroup> PostIngredientGroup([FromBody] IngredientGroup ingredientGroup)
+        {
+            if (ModelState.IsValid && IsAuthorizedEntityId(EntityNames.Module, ingredientGroup.ModuleId))
+            {
+                return await _recipeService.AddIngredientGroupAsync(ingredientGroup);
+            }
+            return null;
+        }
+
+        // PUT: api/<controller>/ingredientgroup/1
+        [HttpPut("ingredientgroup/{id}")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task<IngredientGroup> PutIngredientGroup(int id, [FromBody] IngredientGroup ingredientGroup)
+        {
+            if (ModelState.IsValid && ingredientGroup.IngredientGroupId == id && IsAuthorizedEntityId(EntityNames.Module, ingredientGroup.ModuleId))
+            {
+                return await _recipeService.UpdateIngredientGroupAsync(ingredientGroup);
+            }
+            return null;
+        }
+
+        // DELETE: api/<controller>/ingredientgroup/1
+        [HttpDelete("ingredientgroup/{id}")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task DeleteIngredientGroup(int id)
+        {
+            await _recipeService.DeleteIngredientGroupAsync(id, AuthEntityId(EntityNames.Module));
+        }
+
     }
 }

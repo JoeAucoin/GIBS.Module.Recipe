@@ -12,6 +12,7 @@ namespace GIBS.Module.Recipe.Repository
         public virtual DbSet<Ingredient> Ingredient { get; set; }
         public virtual DbSet<Unit> Unit { get; set; }
         public virtual DbSet<RecipeIngredient> RecipeIngredient { get; set; }
+        public virtual DbSet<IngredientGroup> IngredientGroup { get; set; }
         public virtual DbSet<Category> Category { get; set; }
         public virtual DbSet<RecipeCategory> RecipeCategory { get; set; }
         public virtual DbSet<Tag> Tag { get; set; }
@@ -34,6 +35,7 @@ namespace GIBS.Module.Recipe.Repository
             builder.Entity<Ingredient>().ToTable(ActiveDatabase.RewriteName("GIBSRecipe_Ingredient"));
             builder.Entity<Unit>().ToTable(ActiveDatabase.RewriteName("GIBSRecipe_Unit"));
             builder.Entity<RecipeIngredient>().ToTable(ActiveDatabase.RewriteName("GIBSRecipeIngredient"));
+            builder.Entity<IngredientGroup>().ToTable(ActiveDatabase.RewriteName("GIBSRecipe_IngredientGroup"));
             builder.Entity<Category>().ToTable(ActiveDatabase.RewriteName("GIBSRecipe_Category"));
             builder.Entity<RecipeCategory>().ToTable(ActiveDatabase.RewriteName("GIBSRecipeCategory"));
             builder.Entity<Tag>().ToTable(ActiveDatabase.RewriteName("GIBSRecipe_Tag"));

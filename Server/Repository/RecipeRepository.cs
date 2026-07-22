@@ -446,5 +446,48 @@ namespace GIBS.Module.Recipe.Repository
             _db.RecipeTag.Remove(recipeTag);
             _db.SaveChanges();
         }
+
+        // IngredientGroup CRUD
+        public IEnumerable<IngredientGroup> GetIngredientGroups(int recipeId)
+        {
+            return _db.IngredientGroup
+                .Where(ig => ig.RecipeId == recipeId)
+                .OrderBy(ig => ig.SortOrder);
+        }
+
+        public IngredientGroup GetIngredientGroup(int ingredientGroupId)
+        {
+            return _db.IngredientGroup.Find(ingredientGroupId);
+        }
+
+        public IngredientGroup AddIngredientGroup(IngredientGroup ingredientGroup)
+        {
+            _db.IngredientGroup.Add(ingredientGroup);
+            _db.SaveChanges();
+            return ingredientGroup;
+        }
+
+        public IngredientGroup UpdateIngredientGroup(IngredientGroup ingredientGroup)
+        {
+            var existing = _db.IngredientGroup.Find(ingredientGroup.IngredientGroupId);
+            if (existing != null)
+            {
+                _db.Entry(existing).CurrentValues.SetValues(ingredientGroup);
+            }
+            else
+            {
+                _db.IngredientGroup.Attach(ingredientGroup);
+                _db.Entry(ingredientGroup).State = EntityState.Modified;
+            }
+            _db.SaveChanges();
+            return ingredientGroup;
+        }
+
+        public void DeleteIngredientGroup(int ingredientGroupId)
+        {
+            IngredientGroup ingredientGroup = _db.IngredientGroup.Find(ingredientGroupId);
+            _db.IngredientGroup.Remove(ingredientGroup);
+            _db.SaveChanges();
+        }
     }
 }

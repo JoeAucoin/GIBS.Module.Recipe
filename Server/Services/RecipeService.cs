@@ -465,5 +465,34 @@ namespace GIBS.Module.Recipe.Services
             _recipeRepository.DeleteRecipeTag(recipeTagId);
             return Task.CompletedTask;
         }
+
+        // IngredientGroup Service Methods
+        public Task<List<IngredientGroup>> GetIngredientGroupsAsync(int recipeId, int moduleId)
+        {
+            return Task.FromResult(_recipeRepository.GetIngredientGroups(recipeId).ToList());
+        }
+
+        public Task<IngredientGroup> GetIngredientGroupAsync(int ingredientGroupId, int moduleId)
+        {
+            return Task.FromResult(_recipeRepository.GetIngredientGroup(ingredientGroupId));
+        }
+
+        public Task<IngredientGroup> AddIngredientGroupAsync(IngredientGroup ingredientGroup)
+        {
+            ingredientGroup = _recipeRepository.AddIngredientGroup(ingredientGroup);
+            return Task.FromResult(ingredientGroup);
+        }
+
+        public Task<IngredientGroup> UpdateIngredientGroupAsync(IngredientGroup ingredientGroup)
+        {
+            ingredientGroup = _recipeRepository.UpdateIngredientGroup(ingredientGroup);
+            return Task.FromResult(ingredientGroup);
+        }
+
+        public Task DeleteIngredientGroupAsync(int ingredientGroupId, int moduleId)
+        {
+            _recipeRepository.DeleteIngredientGroup(ingredientGroupId);
+            return Task.CompletedTask;
+        }
     }
 }

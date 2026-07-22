@@ -126,9 +126,80 @@
 
         <TabStrip>
             <TabPanel Name="Ingredients">
+                <!-- Ingredient Groups Management -->
+                <div class="card mt-3 mb-3">
+                    <div class="card-header">
+                        <strong>Ingredient Groups</strong>
+                        <button type="button" class="btn btn-sm btn-success float-end" 
+                                @onclick="AddNewGroup">+ Add Group</button>
+                    </div>
+                    <div class="card-body">
+                        @if (_ingredientGroups != null && _ingredientGroups.Any())
+                        {
+                            <div class="list-group">
+                                @foreach (var group in _ingredientGroups.OrderBy(g => g.SortOrder))
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        @if (_editingGroupId == group.IngredientGroupId)
+                                        {
+                                            <input class="form-control form-control-sm me-2" style="max-width: 300px;" 
+                                                   @bind="_editingGroupName" />
+                                            <div>
+                                                <button type="button" class="btn btn-sm btn-success me-1" 
+                                                        @onclick="() => SaveGroupEdit()">Save</button>
+                                                <button type="button" class="btn btn-sm btn-secondary" 
+                                                        @onclick="CancelGroupEdit">Cancel</button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span><strong>@group.Name</strong> (@GetGroupIngredientCount(group.IngredientGroupId) ingredients)</span>
+                                            <div>
+                                                <button type="button" class="btn btn-sm btn-primary me-1" 
+                                                        @onclick="() => EditGroup(group)">Edit</button>
+                                                <button type="button" class="btn btn-sm btn-danger me-1" 
+                                                        @onclick="() => DeleteGroup(group.IngredientGroupId)">Delete</button>
+                                                @if (_ingredientGroups.IndexOf(group) > 0)
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" 
+                                                            @onclick="() => MoveGroupUp(group)">↑</button>
+                                                }
+                                                @if (_ingredientGroups.IndexOf(group) < _ingredientGroups.Count - 1)
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                                            @onclick="() => MoveGroupDown(group)">↓</button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No groups created yet. Groups help organize ingredients (e.g., "Sauce", "Meatballs").</p>
+                        }
+                    </div>
+                </div>
+
                 <div class="card mt-3">
                     <div class="card-header">@(_editingIngredient == null ? "Add New Ingredient" : "Edit Ingredient")</div>
                     <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col">
+                                <Label For="ingredientGroup" HelpText="Optionally assign to a group">Group (Optional):</Label>
+                                <select id="ingredientGroup" class="form-select" @bind="@_newRecipeIngredient.IngredientGroupId">
+                                    <option value="">- No Group -</option>
+                                    @if (_ingredientGroups != null)
+                                    {
+                                        @foreach (var group in _ingredientGroups.OrderBy(g => g.SortOrder))
+                                        {
+                                            <option value="@group.IngredientGroupId">@group.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
                         <div class="row mb-2">
                             <div class="col">
                                 <Label For="ingredient" HelpText="Select an ingredient">Ingredient:</Label><button type="button" class="btn btn-sm btn-success float-end" @onclick="ShowAddNewIngredientDialog">+</button>
@@ -178,35 +249,121 @@
                     </div>
                 </div>
 
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Ingredient</th>
-                            <th>Quantity</th>
-                            <th>Unit</th>
-                            <th>Notes</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (_recipeIngredients != null)
+                <!-- Ingredient Display -->
+                @if (_ingredientGroups != null && _ingredientGroups.Any())
+                {
+                    <!-- Grouped Display -->
+                    @foreach (var group in _ingredientGroups.OrderBy(g => g.SortOrder))
+                    {
+                        var groupIngredients = _recipeIngredients?.Where(i => i.IngredientGroupId == group.IngredientGroupId).OrderBy(i => i.SortOrder).ToList();
+                        <h5 class="mt-4">
+                            @group.Name 
+                            <span class="badge bg-secondary ms-2">@(groupIngredients?.Count ?? 0) @(groupIngredients?.Count == 1 ? "ingredient" : "ingredients")</span>
+                        </h5>
+                        @if (groupIngredients != null && groupIngredients.Any())
                         {
-                            @foreach (var ri in _recipeIngredients)
-                            {
-                                <tr>
-                                    <td>@ri.Ingredient.Name</td>
-                                    <td>@ri.Quantity</td>
-                                    <td>@ri.Unit.Name</td>
-                                    <td>@ri.Notes</td>
-                                    <td>
-                                        <button type="button" class="btn btn-sm btn-primary" @onclick="() => EditIngredient(ri)">Edit</button>
-                                        <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteIngredient(ri.RecipeIngredientId)">Delete</button>
-                                    </td>
-                                </tr>
-                            }
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Ingredient</th>
+                                        <th>Quantity</th>
+                                        <th>Unit</th>
+                                        <th>Notes</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var ri in groupIngredients)
+                                    {
+                                        <tr>
+                                            <td>@ri.Ingredient.Name</td>
+                                            <td>@ri.Quantity</td>
+                                            <td>@ri.Unit.Name</td>
+                                            <td>@ri.Notes</td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-primary" @onclick="() => EditIngredient(ri)">Edit</button>
+                                                <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteIngredient(ri.RecipeIngredientId)">Delete</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
                         }
-                    </tbody>
-                </table>
+                        else
+                        {
+                            <p class="text-muted ms-3"><em>No ingredients assigned to this group yet. Use the dropdown above to assign ingredients.</em></p>
+                        }
+                    }
+
+                    <!-- Ungrouped Ingredients -->
+                    @if (_recipeIngredients?.Any(i => i.IngredientGroupId == null) == true)
+                    {
+                        <h5 class="mt-4">
+                            Ungrouped Ingredients 
+                            <span class="badge bg-warning text-dark ms-2">@(_recipeIngredients.Count(i => i.IngredientGroupId == null)) unassigned</span>
+                        </h5>
+                        <p class="text-muted ms-3"><em>Tip: Assign these ingredients to a group using the edit button below, or add them to a new group.</em></p>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Ingredient</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Notes</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ri in _recipeIngredients.Where(i => i.IngredientGroupId == null).OrderBy(i => i.SortOrder))
+                                {
+                                    <tr>
+                                        <td>@ri.Ingredient.Name</td>
+                                        <td>@ri.Quantity</td>
+                                        <td>@ri.Unit.Name</td>
+                                        <td>@ri.Notes</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-primary" @onclick="() => EditIngredient(ri)">Edit</button>
+                                            <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteIngredient(ri.RecipeIngredientId)">Delete</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+                else
+                {
+                    <!-- Original flat table if no groups exist -->
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ingredient</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Notes</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (_recipeIngredients != null)
+                            {
+                                @foreach (var ri in _recipeIngredients)
+                                {
+                                    <tr>
+                                        <td>@ri.Ingredient.Name</td>
+                                        <td>@ri.Quantity</td>
+                                        <td>@ri.Unit.Name</td>
+                                        <td>@ri.Notes</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-primary" @onclick="() => EditIngredient(ri)">Edit</button>
+                                            <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteIngredient(ri.RecipeIngredientId)">Delete</button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                }
 
             </TabPanel>
             <TabPanel Name="Steps">
@@ -481,6 +638,11 @@
     private bool _showAddTagModal = false;
     private string _newTagName;
 
+    // IngredientGroup state
+    private List<IngredientGroup> _ingredientGroups;
+    private int? _editingGroupId;
+    private string _editingGroupName;
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -532,6 +694,7 @@
                         _modifiedon = recipe.ModifiedOn;
 
                         await LoadIngredients();
+                        await LoadIngredientGroups();
                         await LoadSteps();
                         _newStep.Name = $"Step {((_steps?.Count ?? 0) + 1).ToString("D2")}:";
 
@@ -681,6 +844,101 @@
         _allUnits = await RecipeService.GetUnitsAsync(ModuleState.ModuleId);
     }
 
+    private async Task LoadIngredientGroups()
+    {
+        if (_id > 0)
+            _ingredientGroups = await RecipeService.GetIngredientGroupsAsync(_id, ModuleState.ModuleId);
+    }
+
+    private async Task AddNewGroup()
+    {
+        var newGroup = new IngredientGroup
+        {
+            RecipeId = _id,
+            ModuleId = ModuleState.ModuleId,
+            Name = "New Group",
+            SortOrder = (_ingredientGroups?.Any() == true ? _ingredientGroups.Max(g => g.SortOrder) : 0) + 1
+        };
+        await RecipeService.AddIngredientGroupAsync(newGroup);
+        await LoadIngredientGroups();
+        StateHasChanged();
+    }
+
+    private void EditGroup(IngredientGroup group)
+    {
+        _editingGroupId = group.IngredientGroupId;
+        _editingGroupName = group.Name;
+        StateHasChanged();
+    }
+
+    private async Task SaveGroupEdit()
+    {
+        if (_editingGroupId.HasValue && !string.IsNullOrWhiteSpace(_editingGroupName))
+        {
+            var group = _ingredientGroups.FirstOrDefault(g => g.IngredientGroupId == _editingGroupId.Value);
+            if (group != null)
+            {
+                group.Name = _editingGroupName;
+                await RecipeService.UpdateIngredientGroupAsync(group);
+                await LoadIngredientGroups();
+            }
+        }
+        CancelGroupEdit();
+    }
+
+    private void CancelGroupEdit()
+    {
+        _editingGroupId = null;
+        _editingGroupName = null;
+        StateHasChanged();
+    }
+
+    private async Task DeleteGroup(int groupId)
+    {
+        await RecipeService.DeleteIngredientGroupAsync(groupId, ModuleState.ModuleId);
+        await LoadIngredientGroups();
+        StateHasChanged();
+    }
+
+    private async Task MoveGroupUp(IngredientGroup group)
+    {
+        var orderedGroups = _ingredientGroups.OrderBy(g => g.SortOrder).ToList();
+        var index = orderedGroups.IndexOf(group);
+        if (index > 0)
+        {
+            var temp = orderedGroups[index - 1].SortOrder;
+            orderedGroups[index - 1].SortOrder = group.SortOrder;
+            group.SortOrder = temp;
+
+            await RecipeService.UpdateIngredientGroupAsync(group);
+            await RecipeService.UpdateIngredientGroupAsync(orderedGroups[index - 1]);
+            await LoadIngredientGroups();
+            StateHasChanged();
+        }
+    }
+
+    private async Task MoveGroupDown(IngredientGroup group)
+    {
+        var orderedGroups = _ingredientGroups.OrderBy(g => g.SortOrder).ToList();
+        var index = orderedGroups.IndexOf(group);
+        if (index < orderedGroups.Count - 1)
+        {
+            var temp = orderedGroups[index + 1].SortOrder;
+            orderedGroups[index + 1].SortOrder = group.SortOrder;
+            group.SortOrder = temp;
+
+            await RecipeService.UpdateIngredientGroupAsync(group);
+            await RecipeService.UpdateIngredientGroupAsync(orderedGroups[index + 1]);
+            await LoadIngredientGroups();
+            StateHasChanged();
+        }
+    }
+
+    private int GetGroupIngredientCount(int groupId)
+    {
+        return _recipeIngredients?.Count(i => i.IngredientGroupId == groupId) ?? 0;
+    }
+
     private async Task LoadSteps()
     {
         _steps = await RecipeService.GetStepsAsync(_id, ModuleState.ModuleId);
@@ -803,6 +1061,7 @@
                     _editingIngredient.Quantity = _newRecipeIngredient.Quantity;
                     _editingIngredient.UnitId = _newRecipeIngredient.UnitId;
                     _editingIngredient.Notes = _newRecipeIngredient.Notes;
+                    _editingIngredient.IngredientGroupId = _newRecipeIngredient.IngredientGroupId;
                     await RecipeService.UpdateRecipeIngredientAsync(_editingIngredient);
                 }
                 await LoadIngredients();
@@ -833,7 +1092,8 @@
             IngredientId = ingredient.IngredientId,
             Quantity = ingredient.Quantity,
             UnitId = ingredient.UnitId,
-            Notes = ingredient.Notes
+            Notes = ingredient.Notes,
+            IngredientGroupId = ingredient.IngredientGroupId
         };
     }
 

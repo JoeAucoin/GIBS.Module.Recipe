@@ -65,5 +65,12 @@ namespace GIBS.Module.Recipe.Repository
         RecipeTag AddRecipeTag(RecipeTag recipeTag);
         RecipeTag UpdateRecipeTag(RecipeTag recipeTag);
         void DeleteRecipeTag(int recipeTagId);
+
+        // IngredientGroup CRUD
+        IEnumerable<IngredientGroup> GetIngredientGroups(int recipeId);
+        IngredientGroup GetIngredientGroup(int ingredientGroupId);
+        IngredientGroup AddIngredientGroup(IngredientGroup ingredientGroup);
+        IngredientGroup UpdateIngredientGroup(IngredientGroup ingredientGroup);
+        void DeleteIngredientGroup(int ingredientGroupId);
     }
 }

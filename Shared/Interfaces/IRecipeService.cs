@@ -69,5 +69,12 @@ namespace GIBS.Module.Recipe.Services
         Task<RecipeTag> AddRecipeTagAsync(RecipeTag recipeTag);
         Task<RecipeTag> UpdateRecipeTagAsync(RecipeTag recipeTag);
         Task DeleteRecipeTagAsync(int recipeTagId, int moduleId);
+
+        // IngredientGroup CRUD
+        Task<List<IngredientGroup>> GetIngredientGroupsAsync(int recipeId, int moduleId);
+        Task<IngredientGroup> GetIngredientGroupAsync(int ingredientGroupId, int moduleId);
+        Task<IngredientGroup> AddIngredientGroupAsync(IngredientGroup ingredientGroup);
+        Task<IngredientGroup> UpdateIngredientGroupAsync(IngredientGroup ingredientGroup);
+        Task DeleteIngredientGroupAsync(int ingredientGroupId, int moduleId);
     }
 }
