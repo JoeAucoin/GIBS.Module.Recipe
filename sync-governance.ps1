@@ -20,7 +20,7 @@
 .EXAMPLE
   ./sync-governance.ps1 -DryRun -Verbose
   
-  read oqtane playbook GOVERNANCE and follow the rules
+  read oqtane playbook GOVERNANCE and follow the rules. Never modify files in oqtane.framework-6.1.2-Source folder.
 #>
 
 [CmdletBinding()]

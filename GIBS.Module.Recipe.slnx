@@ -1,19 +1,15 @@
 <Solution>
   <Folder Name="/_Oqtane/">
-    <Project Path="../oqtane.framework-6.1.2-Source/Oqtane.Client/Oqtane.Client.csproj">
-      <Build Solution="Debug|*" Project="false" />
-    </Project>
-    <Project Path="../oqtane.framework-6.1.2-Source/Oqtane.Server/Oqtane.Server.csproj">
+    <Project Path="../oqtane.framework/Oqtane.Client/Oqtane.Client.csproj">
       <Build Project="false" />
     </Project>
-    <Project Path="../oqtane.framework-6.1.2-Source/Oqtane.Shared/Oqtane.Shared.csproj">
-      <Build Solution="Debug|*" Project="false" />
+    <Project Path="../oqtane.framework/Oqtane.Server/Oqtane.Server.csproj">
+      <Build Project="false" />
+    </Project>
+    <Project Path="../oqtane.framework/Oqtane.Shared/Oqtane.Shared.csproj">
+      <Build Project="false" />
     </Project>
   </Folder>
-  <Project Path="Client/GIBS.Module.Recipe.Client.csproj" />
-  <Project Path="Package/GIBS.Module.Recipe.Package.csproj" />
-  <Project Path="Server/GIBS.Module.Recipe.Server.csproj" />
-  <Project Path="Shared/GIBS.Module.Recipe.Shared.csproj" />
   <Folder Name="/docs/governance/">
     <File Path="../oqtane-ai-playbook/module-playbook-example/docs/governance/027-rules-index.md" />
     <File Path="../oqtane-ai-playbook/module-playbook-example/docs/governance/027x-ai-decision-timeline.md" />
@@ -40,4 +36,8 @@
     <File Path="docs/deviations.md" />
     <File Path="docs/ai-decision-timeline.md" />
   </Folder>
+  <Project Path="Client/GIBS.Module.Recipe.Client.csproj" />
+  <Project Path="Package/GIBS.Module.Recipe.Package.csproj" />
+  <Project Path="Server/GIBS.Module.Recipe.Server.csproj" />
+  <Project Path="Shared/GIBS.Module.Recipe.Shared.csproj" />
 </Solution>
